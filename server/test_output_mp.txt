@@ -1,0 +1,5 @@
+# quester/internal/modules/marketplace/services_test [quester/internal/modules/marketplace/services.test]
+internal\modules\marketplace\services\order_service_mock_test.go:176:4: unknown field Street in struct literal of type services.Address
+internal\modules\marketplace\services\order_service_mock_test.go:195:27: undefined: services.OrderStatusPending
+FAIL	quester/internal/modules/marketplace/services [build failed]
+FAIL

@@ -1,0 +1,118 @@
+# golangci-lint configuration
+# https://golangci-lint.run/usage/configuration/
+
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    # Default linters
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+
+    # Additional linters
+    - bodyclose # Check HTTP response body is closed
+    - contextcheck # Check context.Context passing
+    - dupl # Detect duplicate code
+    - durationcheck # Check duration multiplications
+    - errorlint # Better error handling
+    - exhaustive # Check switch exhaustiveness
+    - exportloopref # Export loop variable references
+    - gci # Import order
+    - gocognit # Cognitive complexity
+    - goconst # Find repeated strings as constants
+    - gocritic # Many useful checks
+    - gofmt # Format check
+    - goimports # Import formatting
+    - gosec # Security checks
+    - misspell # Spelling mistakes
+    - nilerr # nil error returns
+    - noctx # HTTP requests without context
+    - prealloc # Slice preallocation
+    - predeclared # Shadowing predeclared identifiers
+    - revive # Fast, configurable linter
+    - sqlclosecheck # SQL close checks
+    - unconvert # Unnecessary type conversions
+    - unparam # Unused function parameters
+    - whitespace # Whitespace checks
+
+  disable:
+    - wsl # Too opinionated about whitespace
+    - godox # TODO/FIXME comments are fine
+    - funlen # Function length is okay to be long
+    - lll # Line length is okay
+    - gochecknoglobals # We use some globals intentionally
+    - gochecknoinits # We use init() for some initialization
+
+linters-settings:
+  govet:
+    check-shadowing: true
+
+  gocognit:
+    min-complexity: 30
+
+  goconst:
+    min-len: 3
+    min-occurrences: 3
+
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - performance
+      - style
+    disabled-checks:
+      - hugeParam
+      - rangeValCopy
+
+  goimports:
+    local-prefixes: quester
+
+  gosec:
+    excludes:
+      - G104 # Errors unhandled (we handle them elsewhere)
+      - G304 # File path provided as taint input
+
+  revive:
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: context-keys-type
+      - name: dot-imports
+      - name: error-return
+      - name: error-naming
+      - name: exported
+      - name: increment-decrement
+      - name: indent-error-flow
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: var-declaration
+      - name: var-naming
+
+issues:
+  exclude-rules:
+    # Test files can have longer functions and more complexity
+    - path: _test\.go
+      linters:
+        - gocognit
+        - dupl
+        - gosec
+
+    # Generated files
+    - path: \.pb\.go
+      linters:
+        - all
+
+    # Main package can use os.Exit
+    - path: cmd/
+      linters:
+        - noctx
+
+  max-issues-per-linter: 50
+  max-same-issues: 10

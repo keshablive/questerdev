@@ -1,0 +1,29 @@
+=== RUN   TestAuthService_Register_Success
+    auth_service_mock_test.go:195: 
+        	Error Trace:	D:/Quester/server/internal/modules/iam/services/auth_service_mock_test.go:195
+        	Error:      	Received unexpected error:
+        	            	failed to generate tokens: failed to generate access token: JWT secret not configured
+        	Test:       	TestAuthService_Register_Success
+    auth_service_mock_test.go:196: 
+        	Error Trace:	D:/Quester/server/internal/modules/iam/services/auth_service_mock_test.go:196
+        	Error:      	Expected value not to be nil.
+        	Test:       	TestAuthService_Register_Success
+--- FAIL: TestAuthService_Register_Success (0.23s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal 0xc0000005 code=0x0 addr=0x0 pc=0x7ff705e4d48f]
+
+goroutine 7 [running]:
+testing.tRunner.func1.2({0x7ff705f4c920, 0x7ff70663b9c0})
+	C:/Program Files/Go/src/testing/testing.go:1872 +0x239
+testing.tRunner.func1()
+	C:/Program Files/Go/src/testing/testing.go:1875 +0x35b
+panic({0x7ff705f4c920?, 0x7ff70663b9c0?})
+	C:/Program Files/Go/src/runtime/panic.go:783 +0x132
+quester/internal/modules/iam/services_test.TestAuthService_Register_Success(0xc000003dc0)
+	D:/Quester/server/internal/modules/iam/services/auth_service_mock_test.go:197 +0x50f
+testing.tRunner(0xc000003dc0, 0x7ff706061868)
+	C:/Program Files/Go/src/testing/testing.go:1934 +0xc3
+created by testing.(*T).Run in goroutine 1
+	C:/Program Files/Go/src/testing/testing.go:1997 +0x44b
+FAIL	quester/internal/modules/iam/services	0.392s
+FAIL

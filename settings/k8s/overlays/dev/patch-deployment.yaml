@@ -1,0 +1,36 @@
+# Enable Host Volumes for Live Reload (Dev Only)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quester-api
+spec:
+  template:
+    spec:
+      volumes:
+        - name: code-volume
+          hostPath:
+            path: /run/desktop/mnt/host/d/Quester/server # Note: Adjust path based on host OS/Minikube setup
+            type: Directory
+      containers:
+        - name: api
+          volumeMounts:
+            - mountPath: /app
+              name: code-volume
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quester-client
+spec:
+  template:
+    spec:
+      volumes:
+        - name: client-code-volume
+          hostPath:
+            path: /run/desktop/mnt/host/d/Quester/client # Note: Adjust path based on host OS/Minikube setup
+            type: Directory
+      containers:
+        - name: client
+          volumeMounts:
+            - mountPath: /app
+              name: client-code-volume

@@ -1,0 +1,26 @@
+# Expose services via NodePort for local access
+apiVersion: v1
+kind: Service
+metadata:
+  name: quester-api
+spec:
+  type: NodePort
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080
+      protocol: TCP
+      name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quester-client
+spec:
+  type: NodePort
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30000
+      protocol: TCP
+      name: http

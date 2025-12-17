@@ -1,0 +1,60 @@
+# Production overlay
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+namespace: quester-prod
+
+nameSuffix: -prod
+
+replicas:
+  - name: quester-api
+    count: 3
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 20
+    target:
+      kind: HorizontalPodAutoscaler
+      name: quester-api
+
+  - patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: "256Mi"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: "200m"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: "1Gi"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: "1000m"
+    target:
+      kind: Deployment
+      name: quester-api
+
+  - patch: |-
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: api.quester.app
+      - op: replace
+        path: /spec/rules/0/host
+        value: api.quester.app
+    target:
+      kind: Ingress
+      name: quester-api
+
+configMapGenerator:
+  - name: quester-api-config
+    behavior: merge
+    literals:
+      - ENVIRONMENT=production

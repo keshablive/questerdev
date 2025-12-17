@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quester-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quester
+      component: api
+  template:
+    metadata:
+      labels:
+        app: quester
+        component: api
+    spec:
+      containers:
+        - name: api
+          image: quester-api:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: quester-config
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quester-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quester
+      component: client
+  template:
+    metadata:
+      labels:
+        app: quester
+        component: client
+    spec:
+      containers:
+        - name: client
+          image: quester-client:latest
+          ports:
+            - containerPort: 80

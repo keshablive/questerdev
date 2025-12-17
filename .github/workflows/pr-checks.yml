@@ -1,0 +1,101 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  changed-files:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.changes.outputs.backend }}
+      frontend: ${{ steps.changes.outputs.frontend }}
+      infra: ${{ steps.changes.outputs.infra }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for changes
+        uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            backend:
+              - 'server/**'
+            frontend:
+              - 'client/**'
+            infra:
+              - 'settings/**'
+              - '.github/**'
+
+  backend-checks:
+    name: Backend Checks
+    needs: changed-files
+    if: needs.changed-files.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-ci.yml
+
+  frontend-checks:
+    name: Frontend Checks
+    needs: changed-files
+    if: needs.changed-files.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend-ci.yml
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "sarif"
+          output: "trivy-results.sarif"
+          severity: "CRITICAL,HIGH"
+        continue-on-error: true
+
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: "trivy-results.sarif"
+        continue-on-error: true
+
+  pr-summary:
+    name: PR Summary
+    runs-on: ubuntu-latest
+    needs: [changed-files]
+    if: always()
+
+    steps:
+      - name: Create PR comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const backend = '${{ needs.changed-files.outputs.backend }}' === 'true';
+            const frontend = '${{ needs.changed-files.outputs.frontend }}' === 'true';
+            const infra = '${{ needs.changed-files.outputs.infra }}' === 'true';
+
+            let body = '## 🔍 PR Change Summary\n\n';
+            body += '| Component | Changed |\n';
+            body += '|-----------|--------|\n';
+            body += `| Backend (Go) | ${backend ? '✅' : '⬜'} |\n`;
+            body += `| Frontend (React Native) | ${frontend ? '✅' : '⬜'} |\n`;
+            body += `| Infrastructure | ${infra ? '✅' : '⬜'} |\n`;
+
+            if (!backend && !frontend && !infra) {
+              body += '\n_No significant changes detected._';
+            }
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+        continue-on-error: true
