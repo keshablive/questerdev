@@ -1,2 +1,3 @@
-// Placeholder - add wildcard exports as components are created
-export {};
+// Notification domain components
+export * from './NotificationBell';
+

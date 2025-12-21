@@ -1,2 +1,5 @@
-// Placeholder - add wildcard exports as components are created
-export {};
+// Quest domain components
+export * from './QuestCard';
+export * from './ProofUploader';
+export * from './QuizModal';
+
