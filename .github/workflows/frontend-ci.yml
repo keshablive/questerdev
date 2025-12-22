@@ -68,7 +68,7 @@ jobs:
         run: npm test -- --coverage --watchAll=false || true # Tests may not be set up yet
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         with:
           files: ./client/coverage/lcov.info
           flags: frontend
